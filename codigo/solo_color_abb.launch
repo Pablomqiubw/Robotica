@@ -1,0 +1,19 @@
+<launch>
+  <!-- Solo RViz + Deteccion de Color (Negra/Blanca) + Recoger y Botar (Sin PLC, sin Hito1/Hito2) -->
+  <arg name="real" default="false" />
+  <arg name="vel" default="45.0" />
+  <arg name="cam_url" default="http://10.0.2.2:8080/video" />
+  <arg name="umb_negro" default="120.0" />
+
+  <include file="$(find abb_irb120_support)/launch/load_irb120_3_58.launch" />
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" />
+
+  <node name="rviz" pkg="rviz" type="rviz"
+        args="-d $(find irb120_description)/launch/rviz_vision.rviz" required="false" />
+
+  <node if="$(arg real)" name="solo_color_recoger" pkg="irb120_description" type="solo_color_recoger_ros.py"
+        output="screen" args="--real --vel $(arg vel) --cam-url $(arg cam_url) --umb-negro $(arg umb_negro)" />
+
+  <node unless="$(arg real)" name="solo_color_recoger" pkg="irb120_description" type="solo_color_recoger_ros.py"
+        output="screen" args="--cam-url $(arg cam_url) --umb-negro $(arg umb_negro)" />
+</launch>
